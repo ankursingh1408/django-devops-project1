@@ -1,0 +1,155 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <title>{% block title %}DjangoSMS{% endblock title %}</title>
+
+    <link rel="shortcut icon" href="{% static 'img/favicon.png' %}" type="image/x-icon">
+
+    <!-- Fontawesome icons -->
+    <link rel="stylesheet" type="text/css" href="{% static 'vendor/fontawesome-6.5.1/css/all.min.css' %}">
+
+    <!-- Bootstrap5 -->
+    <link rel="stylesheet" type="text/css" href="{% static 'vendor/bootstrap-5.3.2/css/bootstrap.min.css' %}">
+
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.min.css' %}">
+
+    {% block header %}{% endblock %}
+
+    <style>
+        /* ========== LIGHT MODE ========== */
+        body.light-mode {
+            background: #ffffff;
+            color: #4b4747;
+        }
+
+        /* ========== DARK MODE ========== */
+        body.dark-mode {
+            background: #5f5b5b;
+            color: #ffffff;
+        }
+
+        /* Navbar */
+        .navbar.dark-mode {
+            background-color: #1f1f1f !important;
+            color: #fff !important;
+        }
+
+        /* Sidebar */
+        #sidebar.dark-mode {
+            background-color: #1c1c1c;
+            color: #fff;
+        }
+
+        /* Cards */
+        .card.dark-mode {
+            background-color: #1e1e1e;
+            color: #ffffff;
+            border-color: #333;
+        }
+
+        /* Tables */
+        .table.dark-mode {
+            color: #fff;
+        }
+
+        .table.dark-mode tbody tr {
+            background: #1e1e1e;
+        }
+
+        /* Toggle Button Position */
+        #theme-toggle {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 9999;
+        }
+    </style>
+
+</head>
+
+<body>
+    {% block sidebar %}
+        {% include 'sidebar.html' %}
+    {% endblock %}
+
+    {% block maincontent %}
+    <div id="main">
+        {% block topbar %}
+            {% include 'navbar.html' %}
+        {% endblock %}
+
+        <div class="container-fluid" id="main-content">
+            {% block content %}{% endblock content %}
+        </div>
+
+    </div>
+    {% endblock %}
+
+    <!-- Django i18n -->
+    <script src="{% url 'javascript-catalog' %}"></script>
+
+    <!-- JS -->
+    <script type="text/javascript" src="{% static 'vendor/jquery-3.7.1/jquery-3.7.1.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'vendor/bootstrap-5.3.2/js/bootstrap.bundle.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/main.js' %}"></script>
+
+    {% block js %}{% endblock js %}
+
+    <!-- Dark Mode Button -->
+    <button id="theme-toggle" class="btn btn-outline-secondary">🌙 Dark Mode</button>
+
+    <!-- Dark Mode Script -->
+    <script>
+        const toggleBtn = document.getElementById("theme-toggle");
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem("theme");
+        applyTheme(savedTheme ? savedTheme : "light-mode");
+
+        toggleBtn.addEventListener("click", function () {
+            const newTheme = document.body.classList.contains("light-mode")
+                ? "dark-mode"
+                : "light-mode";
+
+            applyTheme(newTheme);
+            localStorage.setItem("theme", newTheme);
+        });
+
+        function applyTheme(theme) {
+            document.body.classList.remove("light-mode", "dark-mode");
+            document.body.classList.add(theme);
+
+            const navbar = document.querySelector(".navbar");
+            const sidebar = document.getElementById("sidebar");
+            const cards = document.querySelectorAll(".card");
+            const tables = document.querySelectorAll(".table");
+
+            if (theme === "dark-mode") {
+                toggleBtn.innerHTML = "☀️ Light Mode";
+
+                navbar?.classList.add("dark-mode");
+                sidebar?.classList.add("dark-mode");
+                cards.forEach(c => c.classList.add("dark-mode"));
+                tables.forEach(t => t.classList.add("dark-mode"));
+
+            } else {
+                toggleBtn.innerHTML = "🌙 Dark Mode";
+
+                navbar?.classList.remove("dark-mode");
+                sidebar?.classList.remove("dark-mode");
+                cards.forEach(c => c.classList.remove("dark-mode"));
+                tables.forEach(t => t.classList.remove("dark-mode"));
+            }
+        }
+    </script>
+
+</body>
+
+</html>
